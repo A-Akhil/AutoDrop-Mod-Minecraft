@@ -7,6 +7,7 @@ public class AutoDropMod implements ClientModInitializer {
     public void onInitializeClient() {
         ConfigManager.loadConfig();
         CommandHandler.init();
+        CommandSuggestions.register();
         InventoryMonitor.init();
         System.out.println("AutoDrop Mod initialized!");
     }
