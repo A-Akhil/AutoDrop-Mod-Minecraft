@@ -1,0 +1,13 @@
+package com.autodrop;
+
+import net.fabricmc.api.ClientModInitializer;
+
+public class AutoDropMod implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        ConfigManager.loadConfig();
+        CommandHandler.init();
+        InventoryMonitor.init();
+        System.out.println("AutoDrop Mod initialized!");
+    }
+}

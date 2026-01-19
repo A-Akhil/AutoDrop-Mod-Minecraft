@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "autodrop",
+  "version": "${version}",
+  "name": "AutoDrop",
+  "description": "Automatically drops specified items when picked up.",
+  "authors": [
+    "Akhil"
+  ],
+  "contact": {
+    "homepage": "https://fabricmc.net/",
+    "sources": "https://github.com/FabricMC/fabric-example-mod"
+  },
+  "license": "CC0-1.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.autodrop.AutoDropMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.5",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}
