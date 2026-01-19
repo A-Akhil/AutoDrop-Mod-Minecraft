@@ -3,7 +3,6 @@ package com.autodrop;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.minecraft.command.CommandSource;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -35,12 +34,21 @@ public class CommandSuggestions {
                         .then(ClientCommandManager.argument("item", StringArgumentType.greedyString())
                             .suggests((ctx, builder) -> {
                                 String remaining = builder.getRemaining().toLowerCase();
-                                return CommandSource.suggestMatching(
-                                    Registries.ITEM.getIds().stream()
-                                        .map(Identifier::toString)
-                                        .filter(id -> id.contains(remaining)),
-                                    builder
-                                );
+                                
+                                var suggestions = Registries.ITEM.getIds().stream()
+                                    .map(id -> new ItemSuggestion(id.toString()))
+                                    .filter(s -> s.matches(remaining))
+                                    .sorted((a, b) -> compareSuggestions(a, b, remaining))
+                                    .toList();
+
+                                suggestions.forEach(s -> {
+                                    builder.suggest(s.fullId);
+                                    if (!s.simpleName.equals(s.fullId)) {
+                                        builder.suggest(s.simpleName);
+                                    }
+                                });
+                                
+                                return builder.buildFuture();
                             })
                             .executes(ctx -> {
                                 String itemInput = StringArgumentType.getString(ctx, "item");
@@ -82,4 +90,45 @@ public class CommandSuggestions {
             );
         });
     }
+
+    private static int compareSuggestions(ItemSuggestion a, ItemSuggestion b, String query) {
+        String q = query.toLowerCase();
+
+        boolean aExact = a.lowerSimple.equals(q);
+        boolean bExact = b.lowerSimple.equals(q);
+        if (aExact != bExact) return aExact ? -1 : 1;
+
+        boolean aStarts = a.lowerSimple.startsWith(q);
+        boolean bStarts = b.lowerSimple.startsWith(q);
+        if (aStarts != bStarts) return aStarts ? -1 : 1;
+
+        int underscoreCompare = Integer.compare(a.underscoreCount(), b.underscoreCount());
+        if (underscoreCompare != 0) return underscoreCompare;
+
+        return Integer.compare(a.simpleName.length(), b.simpleName.length());
+    }
+
+    private static class ItemSuggestion {
+        final String fullId;
+        final String simpleName;
+        final String lowerFull;
+        final String lowerSimple;
+
+        ItemSuggestion(String fullId) {
+            this.fullId = fullId;
+            this.simpleName = fullId.contains(":") ? fullId.substring(fullId.indexOf(":") + 1) : fullId;
+            this.lowerFull = this.fullId.toLowerCase();
+            this.lowerSimple = this.simpleName.toLowerCase();
+        }
+
+        boolean matches(String query) {
+            if (query.isEmpty()) return true;
+            return lowerFull.contains(query) || lowerSimple.contains(query) || lowerSimple.startsWith(query);
+        }
+
+        int underscoreCount() {
+            return (int) this.simpleName.chars().filter(c -> c == '_').count();
+        }
+    }
 }
+

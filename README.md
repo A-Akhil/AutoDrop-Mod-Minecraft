@@ -4,7 +4,7 @@ A Fabric client-side mod for Minecraft 1.21.x that automatically drops specified
 
 ## Features
 
-- **Command-based configuration** using `#dropitem` prefix (similar to Baritone)
+- **Command-based configuration** using `/dropitem` client command with tab-completion
 - **Automatic item dropping** - Immediately drops items from your configurable drop list when picked up
 - **Persistent settings** - Configuration saved to JSON and loaded on game start
 - **Zero chat spam** - Silent dropping with command feedback only
@@ -14,33 +14,33 @@ A Fabric client-side mod for Minecraft 1.21.x that automatically drops specified
 
 | Command | Description |
 |---------|-------------|
-| `#dropitem on` | Enable auto-drop feature |
-| `#dropitem off` | Disable auto-drop feature |
-| `#dropitem <item_id> [item_id...]` | Add/remove items from drop list (e.g., `#dropitem minecraft:cobblestone minecraft:dirt`) |
-| `#dropitem list` | Show current items in drop list |
-| `#dropitem clear` | Clear all items from drop list |
-| `#dropitem settings` | Show current settings |
+| `/dropitem mode on` | Enable auto-drop feature |
+| `/dropitem mode off` | Disable auto-drop feature |
+| `/dropitem items` | Show current drop list |
+| `/dropitem items <item_id> [item_id...]` | Add/remove items (tab-completion for IDs) |
+| `/dropitem clear` | Clear all items from drop list |
+| `/dropitem settings` | Show current settings |
 
 ## Installation
 
 1. Ensure you have [Fabric Loader](https://fabricmc.net/use/) installed for Minecraft 1.21.x
 2. Download [Fabric API](https://modrinth.com/mod/fabric-api) and place it in your `mods` folder
-3. Download `autodrop-1.0.0.jar` from releases
+3. Download `autodrop-1.1.0.jar` from releases
 4. Place the jar in your `.minecraft/mods` folder
 5. Launch Minecraft with Fabric
 
 ## Usage Example
 
 ```
-#dropitem on
-#dropitem minecraft:cobblestone minecraft:dirt minecraft:gravel
+/dropitem mode on
+/dropitem items minecraft:cobblestone minecraft:dirt minecraft:gravel
 ```
 
 Now whenever you pick up cobblestone, dirt, or gravel, it will automatically be dropped from your inventory.
 
 To remove an item from the drop list, simply add it again:
 ```
-#dropitem minecraft:dirt
+/dropitem items minecraft:dirt
 ```
 
 ## Configuration
@@ -69,7 +69,7 @@ cd AutoDropMod
 ./gradlew build
 ```
 
-The compiled jar will be in `build/libs/autodrop-1.0.0.jar`.
+The compiled jar will be in `build/libs/autodrop-1.1.0.jar`.
 
 ## License
 
