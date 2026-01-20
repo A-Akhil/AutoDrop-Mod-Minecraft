@@ -36,3 +36,7 @@ ehthumbs.db
 
 # VS Code
 .vscode/
+
+# Project notes and logs
+rough_note.md
+latest.log
