@@ -1,5 +1,6 @@
 package com.autodrop;
 
+import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -33,23 +34,37 @@ public class CommandSuggestions {
                         })
                         .then(ClientCommandManager.argument("item", StringArgumentType.greedyString())
                             .suggests((ctx, builder) -> {
-                                String remaining = builder.getRemaining().toLowerCase();
+                                String remaining = builder.getRemaining();
+                                int lastSpaceIndex = remaining.lastIndexOf(' ');
+                                String query;
+                                final com.mojang.brigadier.suggestion.SuggestionsBuilder finalBuilder;
                                 
-                                var suggestions = Registries.ITEM.getIds().stream()
-                                    .map(id -> new ItemSuggestion(id.toString()))
-                                    .filter(s -> s.matches(remaining))
-                                    .sorted((a, b) -> compareSuggestions(a, b, remaining))
-                                    .toList();
+                                if (lastSpaceIndex >= 0) {
+                                    // multiple items, suggest for the last word
+                                    query = remaining.substring(lastSpaceIndex + 1).toLowerCase();
+                                    finalBuilder = builder.createOffset(builder.getStart() + lastSpaceIndex + 1);
+                                } else {
+                                    // first item
+                                    query = remaining.toLowerCase();
+                                    finalBuilder = builder;
+                                }
+                                
+                                final String finalQuery = query;
 
-                                suggestions.forEach(s -> {
-                                    builder.suggest(s.fullId);
-                                    if (!s.simpleName.equals(s.fullId)) {
-                                        builder.suggest(s.simpleName);
-                                    }
-                                });
+                                Registries.ITEM.getIds().stream()
+                                    .map(id -> new ItemSuggestion(id.toString()))
+                                    .filter(s -> s.matches(finalQuery))
+                                    .sorted((a, b) -> compareSuggestions(a, b, finalQuery))
+                                    .forEach(s -> {
+                                        finalBuilder.suggest(s.fullId);
+                                        if (!s.simpleName.equals(s.fullId)) {
+                                            finalBuilder.suggest(s.simpleName);
+                                        }
+                                    });
                                 
-                                return builder.buildFuture();
+                                return finalBuilder.buildFuture();
                             })
+
                             .executes(ctx -> {
                                 String itemInput = StringArgumentType.getString(ctx, "item");
                                 String[] items = itemInput.split("\\s+");
@@ -86,7 +101,38 @@ public class CommandSuggestions {
                                          ", Timing=" + ConfigManager.getConfig().timing + 
                                          ", DropFullStack=" + ConfigManager.getConfig().dropFullStack));
                             return 1;
-                        }))
+                        })
+                        .then(ClientCommandManager.literal("timing")
+                            .then(ClientCommandManager.literal("immediate")
+                                .executes(ctx -> {
+                                    ConfigManager.getConfig().timing = AutoDropConfig.DropTiming.IMMEDIATE;
+                                    ConfigManager.saveConfig();
+                                    ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rTiming set to IMMEDIATE"));
+                                    return 1;
+                                }))
+                            .then(ClientCommandManager.literal("next_tick")
+                                .executes(ctx -> {
+                                    ConfigManager.getConfig().timing = AutoDropConfig.DropTiming.NEXT_TICK;
+                                    ConfigManager.saveConfig();
+                                    ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rTiming set to NEXT_TICK"));
+                                    return 1;
+                                }))
+                            .then(ClientCommandManager.literal("delayed")
+                                .executes(ctx -> {
+                                    ConfigManager.getConfig().timing = AutoDropConfig.DropTiming.DELAYED;
+                                    ConfigManager.saveConfig();
+                                    ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rTiming set to DELAYED"));
+                                    return 1;
+                                })))
+                        .then(ClientCommandManager.literal("fullstack")
+                            .then(ClientCommandManager.argument("value", BoolArgumentType.bool())
+                                .executes(ctx -> {
+                                    boolean val = BoolArgumentType.getBool(ctx, "value");
+                                    ConfigManager.getConfig().dropFullStack = val;
+                                    ConfigManager.saveConfig();
+                                    ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rDrop Full Stack: " + val));
+                                    return 1;
+                                }))))
             );
         });
     }
