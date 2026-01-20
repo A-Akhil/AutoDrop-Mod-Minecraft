@@ -20,12 +20,14 @@ A Fabric client-side mod for Minecraft 1.21.x that automatically drops specified
 | `/dropitem items <item_id> [item_id...]` | Add/remove items (tab-completion for IDs) |
 | `/dropitem clear` | Clear all items from drop list |
 | `/dropitem settings` | Show current settings |
+| `/dropitem settings timing <immediate\|next_tick\|delayed>` | Set drop timing strategy |
+| `/dropitem settings fullstack <true\|false>` | Toggle dropping full stacks |
 
 ## Installation
 
 1. Ensure you have [Fabric Loader](https://fabricmc.net/use/) installed for Minecraft 1.21.x
 2. Download [Fabric API](https://modrinth.com/mod/fabric-api) and place it in your `mods` folder
-3. Download `autodrop-1.1.0.jar` from releases
+3. Download `autodrop-1.2.0.jar` from releases
 4. Place the jar in your `.minecraft/mods` folder
 5. Launch Minecraft with Fabric
 
