@@ -132,6 +132,35 @@ public class CommandSuggestions {
                                     ConfigManager.saveConfig();
                                     ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rDrop Full Stack: " + val));
                                     return 1;
+                                })))
+                        .then(ClientCommandManager.literal("direction")
+                            .then(ClientCommandManager.literal("front")
+                                .executes(ctx -> {
+                                    ConfigManager.getConfig().direction = AutoDropConfig.DropDirection.FRONT;
+                                    ConfigManager.saveConfig();
+                                    ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rDrop Direction: FRONT"));
+                                    return 1;
+                                }))
+                            .then(ClientCommandManager.literal("back")
+                                .executes(ctx -> {
+                                    ConfigManager.getConfig().direction = AutoDropConfig.DropDirection.BACK;
+                                    ConfigManager.saveConfig();
+                                    ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rDrop Direction: BACK"));
+                                    return 1;
+                                }))
+                            .then(ClientCommandManager.literal("left")
+                                .executes(ctx -> {
+                                    ConfigManager.getConfig().direction = AutoDropConfig.DropDirection.LEFT;
+                                    ConfigManager.saveConfig();
+                                    ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rDrop Direction: LEFT"));
+                                    return 1;
+                                }))
+                            .then(ClientCommandManager.literal("right")
+                                .executes(ctx -> {
+                                    ConfigManager.getConfig().direction = AutoDropConfig.DropDirection.RIGHT;
+                                    ConfigManager.saveConfig();
+                                    ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rDrop Direction: RIGHT"));
+                                    return 1;
                                 }))))
             );
         });

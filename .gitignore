@@ -20,6 +20,8 @@ logs/
 *.zip
 *.tar.gz
 *.rar
+#fabric docs
+docs/
 
 # Crash logs
 crash-*.txt

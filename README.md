@@ -22,12 +22,13 @@ A Fabric client-side mod for Minecraft 1.21.x that automatically drops specified
 | `/dropitem settings` | Show current settings |
 | `/dropitem settings timing <immediate\|next_tick\|delayed>` | Set drop timing strategy |
 | `/dropitem settings fullstack <true\|false>` | Toggle dropping full stacks |
+| `/dropitem settings direction <front\|back\|left\|right>` | Set drop direction (Default: front) |
 
 ## Installation
 
 1. Ensure you have [Fabric Loader](https://fabricmc.net/use/) installed for Minecraft 1.21.x
 2. Download [Fabric API](https://modrinth.com/mod/fabric-api) and place it in your `mods` folder
-3. Download `autodrop-1.2.0.jar` from releases
+3. Download `autodrop-1.3.0.jar` from releases
 4. Place the jar in your `.minecraft/mods` folder
 5. Launch Minecraft with Fabric
 

@@ -7,12 +7,20 @@ public class AutoDropConfig {
     public boolean enabled = false;
     public Set<String> dropList = new HashSet<>();
     public DropTiming timing = DropTiming.IMMEDIATE;
-    public boolean dropFullStack = true;
+    public boolean dropFullStack = true; // Default: drop entire stack
     public boolean showNotifications = true;
+    public DropDirection direction = DropDirection.FRONT; // Default direction
 
     public enum DropTiming {
         IMMEDIATE,
         NEXT_TICK,
         DELAYED
+    }
+    
+    public enum DropDirection {
+        FRONT,
+        BACK,
+        LEFT,
+        RIGHT
     }
 }
