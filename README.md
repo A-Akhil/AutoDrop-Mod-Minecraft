@@ -23,12 +23,14 @@ A Fabric client-side mod for Minecraft 1.21.x that automatically drops specified
 | `/dropitem settings timing <immediate\|next_tick\|delayed>` | Set drop timing strategy |
 | `/dropitem settings fullstack <true\|false>` | Toggle dropping full stacks |
 | `/dropitem settings direction <front\|back\|left\|right>` | Set drop direction (Default: front) |
+| `/dropitem settings humanizer <true\|false>` | Enable stationary-only humanizer mode |
+| `/dropitem settings humanizer_delay <ms>` | Delay between queued stack drops in humanizer mode |
 
 ## Installation
 
 1. Ensure you have [Fabric Loader](https://fabricmc.net/use/) installed for Minecraft 1.21.x
 2. Download [Fabric API](https://modrinth.com/mod/fabric-api) and place it in your `mods` folder
-3. Download `autodrop-1.3.0.jar` from releases
+3. Download `autodrop-1.4.0.jar` from releases
 4. Place the jar in your `.minecraft/mods` folder
 5. Launch Minecraft with Fabric
 
@@ -53,6 +55,8 @@ Settings are stored in `.minecraft/config/autodrop.json` and include:
 - Drop list (item IDs)
 - Drop timing (immediate/next tick/delayed)
 - Drop full stack vs single item
+- Humanizer mode (drop only when stationary)
+- Humanizer delay in milliseconds
 - Notification preferences
 
 ## Compatibility
@@ -72,7 +76,7 @@ cd AutoDropMod
 ./gradlew build
 ```
 
-The compiled jar will be in `build/libs/autodrop-1.1.0.jar`.
+The compiled jar will be in `build/libs/autodrop-1.4.0.jar`.
 
 ## License
 

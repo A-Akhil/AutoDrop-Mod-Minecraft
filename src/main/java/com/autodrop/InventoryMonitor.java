@@ -9,6 +9,7 @@ import net.minecraft.registry.Registries;
 
 import java.lang.reflect.Constructor;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.stream.Collectors;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
@@ -21,6 +22,8 @@ public class InventoryMonitor {
     private static int rotationHoldCounter = 0;
     private static float storedYaw = 0f;
     private static float storedPitch = 0f;
+    private static final LinkedHashSet<Integer> humanizerQueue = new LinkedHashSet<>();
+    private static long lastHumanizerDropAt = 0L;
 
     public static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(InventoryMonitor::onTick);
@@ -31,21 +34,69 @@ public class InventoryMonitor {
         if (player == null) return;
 
         AutoDropManager manager = AutoDropManager.getInstance();
-        if (!manager.isEnabled()) return;
+        if (!manager.isEnabled()) {
+            humanizerQueue.clear();
+            return;
+        }
 
         PlayerInventory inventory = player.getInventory();
         AutoDropConfig config = ConfigManager.getConfig();
         boolean isDirectional = config.direction != AutoDropConfig.DropDirection.FRONT;
+        boolean humanizerEnabled = config.humanizerEnabled;
         float originalYaw = player.getYaw();
         float originalPitch = player.getPitch();
         float targetYaw = getTargetYaw(originalYaw, config.direction);
         boolean directionalDropThisTick = false;
 
         debug("Tick start: directional=" + isDirectional +
+              ", humanizer=" + humanizerEnabled +
               ", rotationLocked=" + rotationLocked +
               ", hold=" + rotationHoldCounter +
               ", dropFullStack=" + config.dropFullStack +
               ", dir=" + config.direction);
+
+        if (humanizerEnabled) {
+            collectHumanizerCandidates(inventory, manager);
+
+            if (isPlayerMoving(client, player)) {
+                debug("Humanizer: player is moving. Queue size=" + humanizerQueue.size() + ", waiting.");
+                handleRotationRelease(client, config.direction);
+                return;
+            }
+
+            long now = System.currentTimeMillis();
+            if (now - lastHumanizerDropAt < Math.max(0, config.humanizerDelayMs)) {
+                debug("Humanizer: waiting for delay. Remaining=" +
+                    (Math.max(0, config.humanizerDelayMs) - (now - lastHumanizerDropAt)) + "ms");
+                handleRotationRelease(client, config.direction);
+                return;
+            }
+
+            Integer slotToDrop = getNextValidQueuedSlot(inventory, manager);
+            if (slotToDrop == null) {
+                debug("Humanizer: queue empty.");
+                handleRotationRelease(client, config.direction);
+                return;
+            }
+
+            if (isDirectional) {
+                directionalDropThisTick = ensureRotationLocked(client, originalYaw, originalPitch, targetYaw, originalPitch);
+            }
+
+            ItemStack stack = inventory.getStack(slotToDrop);
+            debug("Humanizer dropping slot=" + slotToDrop + " item=" + describeItem(stack) + " stack-by-stack");
+            // Humanizer always drops full stack (stack-by-stack behavior)
+            dropItem(client, slotToDrop, true);
+            lastHumanizerDropAt = now;
+
+            if (directionalDropThisTick) {
+                rotationHoldCounter = ROTATION_HOLD_TICKS;
+                debug("Directional drop occurred. Hold counter reset to " + rotationHoldCounter);
+            } else {
+                handleRotationRelease(client, config.direction);
+            }
+            return;
+        }
 
         // Iterate through player inventory main slots (hotbar + storage)
         for (int i = 0; i < PlayerInventory.MAIN_SIZE; i++) {
@@ -67,6 +118,40 @@ public class InventoryMonitor {
         } else {
             handleRotationRelease(client, config.direction);
         }
+    }
+
+    private static void collectHumanizerCandidates(PlayerInventory inventory, AutoDropManager manager) {
+        for (int i = 0; i < PlayerInventory.MAIN_SIZE; i++) {
+            ItemStack stack = inventory.getStack(i);
+            if (!stack.isEmpty() && manager.shouldDrop(stack)) {
+                humanizerQueue.add(i);
+            }
+        }
+    }
+
+    private static Integer getNextValidQueuedSlot(PlayerInventory inventory, AutoDropManager manager) {
+        while (!humanizerQueue.isEmpty()) {
+            Integer first = humanizerQueue.iterator().next();
+            humanizerQueue.remove(first);
+            ItemStack stack = inventory.getStack(first);
+            if (!stack.isEmpty() && manager.shouldDrop(stack)) {
+                return first;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isPlayerMoving(MinecraftClient client, ClientPlayerEntity player) {
+        boolean inputMoving = Math.abs(player.forwardSpeed) > 0.01f || Math.abs(player.sidewaysSpeed) > 0.01f;
+        boolean movementKeyPressed = false;
+        if (client.options != null) {
+            movementKeyPressed = client.options.forwardKey.isPressed()
+                || client.options.backKey.isPressed()
+                || client.options.leftKey.isPressed()
+                || client.options.rightKey.isPressed();
+        }
+        double horizontalVelocitySq = player.getVelocity().x * player.getVelocity().x + player.getVelocity().z * player.getVelocity().z;
+        return inputMoving || movementKeyPressed || horizontalVelocitySq > 0.0009;
     }
 
     private static void dropItem(MinecraftClient client, int slotId, boolean dropFullStack) {

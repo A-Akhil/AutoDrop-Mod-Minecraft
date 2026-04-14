@@ -1,6 +1,7 @@
 package com.autodrop;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -99,7 +100,9 @@ public class CommandSuggestions {
                         .executes(ctx -> {
                             ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rSettings: Enabled=" + AutoDropManager.getInstance().isEnabled() +
                                          ", Timing=" + ConfigManager.getConfig().timing + 
-                                         ", DropFullStack=" + ConfigManager.getConfig().dropFullStack));
+                                         ", DropFullStack=" + ConfigManager.getConfig().dropFullStack +
+                                         ", Humanizer=" + ConfigManager.getConfig().humanizerEnabled +
+                                         ", HumanizerDelayMs=" + ConfigManager.getConfig().humanizerDelayMs));
                             return 1;
                         })
                         .then(ClientCommandManager.literal("timing")
@@ -131,6 +134,24 @@ public class CommandSuggestions {
                                     ConfigManager.getConfig().dropFullStack = val;
                                     ConfigManager.saveConfig();
                                     ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rDrop Full Stack: " + val));
+                                    return 1;
+                                })))
+                        .then(ClientCommandManager.literal("humanizer")
+                            .then(ClientCommandManager.argument("value", BoolArgumentType.bool())
+                                .executes(ctx -> {
+                                    boolean val = BoolArgumentType.getBool(ctx, "value");
+                                    ConfigManager.getConfig().humanizerEnabled = val;
+                                    ConfigManager.saveConfig();
+                                    ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rHumanizer: " + val));
+                                    return 1;
+                                })))
+                        .then(ClientCommandManager.literal("humanizer_delay")
+                            .then(ClientCommandManager.argument("ms", IntegerArgumentType.integer(0, 5000))
+                                .executes(ctx -> {
+                                    int ms = IntegerArgumentType.getInteger(ctx, "ms");
+                                    ConfigManager.getConfig().humanizerDelayMs = ms;
+                                    ConfigManager.saveConfig();
+                                    ctx.getSource().sendFeedback(Text.of("§6[AutoDrop] §rHumanizer Delay: " + ms + "ms"));
                                     return 1;
                                 })))
                         .then(ClientCommandManager.literal("direction")
